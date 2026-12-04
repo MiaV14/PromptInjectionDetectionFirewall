@@ -1,6 +1,7 @@
 import math
 import re
 from collections import Counter
+import json
 
 def split_words(text):
     words = re.findall(r'\w+', text)
@@ -44,3 +45,9 @@ class SemanticClassifier:
             diff = max(-30, min(diff, 30))
             return 1/(1+math.exp(-diff))
 
+    def save(self, path):
+        data = {"smoothing": self.smoothing, "counts": {str(k): dict(v) for k, v in self.counts.items()},
+                "totals": self.totals, "docs": self.docs}
+
+        with open(path, 'w', encoding="utf-8") as f:
+            json.dump(data, f)
