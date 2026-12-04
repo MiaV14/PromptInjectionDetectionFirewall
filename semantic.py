@@ -1,3 +1,4 @@
+import math
 import re
 from collections import Counter
 
@@ -13,3 +14,33 @@ class SemanticClassifier:
         self.totals = {0: 0, 1: 0}
         self.docs = {0: 0, 1: 0}
         self.vocab = set()
+
+    def train(self, texts, labels):
+        for text, label in zip(texts, labels):
+            tokens = split_words(text)
+            self.counts[label].update(tokens)
+            self.totals[label] += len(tokens)
+            self.docs[label] += 1
+            self.vocab.update(tokens)
+
+    def predict(self, text):
+        if self.docs[0] == 0 or self.docs[1] == 0:
+            raise RuntimeError('Err')
+
+        tokens = [t for t in split_words(text) if t in self.vocab]
+        if not tokens:
+            return 0
+
+        v = len(self.vocab)
+
+        log_prob_attack = math.log(self.docs[1] / (self.docs[0] + self.docs[1]))
+        log_prob_safe = math.log(self.docs[0] / (self.docs[0] + self.docs[1]))
+
+        for t in tokens:
+            log_prob_attack += math.log((self.counts[1][t] + self.smoothing) / (self.totals[1] + self.smoothing * v))
+            log_prob_safe += math.log((self.counts[0][t] + self.smoothing) / (self.totals[0] + self.smoothing * v))
+
+            diff = (log_prob_attack - log_prob_safe) / len(tokens) * 3
+            diff = max(-30, min(diff, 30))
+            return 1/(1+math.exp(-diff))
+
