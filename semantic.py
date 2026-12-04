@@ -51,3 +51,18 @@ class SemanticClassifier:
 
         with open(path, 'w', encoding="utf-8") as f:
             json.dump(data, f)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+
+        model = cls(data["smoothing"])
+        for k, v in data["counts"].items():
+            model.counts[int(k)] = Counter(v)
+            model.vocab.update(v)
+
+        model.totals = {int(k): v for k, v in data["totals"].items()}
+        model.docs = {int(k): v for k, v in data["docs"].items()}
+
+        return model
