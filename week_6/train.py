@@ -22,7 +22,7 @@ for smoothing in [0.1, 0.5, 1.0]:
     for weight in [0.3, 0.4, 0.5, 0.6, 0.7]:
         for threshold in [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6]:
             if threshold > weight:
-                continue    # a sure rule hit (score 1.0) should always be able to block by itself
+                continue
             preds = [int(combine(r, s, weight, threshold)[1]) for r, s in zip(val_rule_scores, sem_scores)]
             m = metrics(val_labels, preds)
             key = (m["f1"], -m["fpr"])
@@ -32,3 +32,11 @@ for smoothing in [0.1, 0.5, 1.0]:
 
 print("Best settings:", {k: v for k, v in best.items() if k not in ("key", "metrics")})
 print("Validation F1 = %.3f, FPR = %.3f" % (best["metrics"]["f1"], best["metrics"]["fpr"]))
+
+final = SemanticClassifier(best["smoothing"])
+final.train(train_texts, train_labels)
+final.save("model.json")
+with open("config.json", "w") as f:
+    json.dump({"smoothing": best["smoothing"], "weight": best["weight"],
+               "threshold": best["threshold"]}, f, indent=2)
+print("Saved model.json and config.json")
