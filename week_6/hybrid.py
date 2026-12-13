@@ -2,7 +2,7 @@ import json
 import os
 from week_6.semantic import SemanticClassifier
 from content_extractor import extract_content
-from detector import detect
+from detector_v2 import detect
 
 HERE = os.path.dirname(__file__)
 

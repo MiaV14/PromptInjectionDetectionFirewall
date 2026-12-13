@@ -1,0 +1,5 @@
+{
+  "smoothing": 0.1,
+  "weight": 0.7,
+  "threshold": 0.3
+}

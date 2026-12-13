@@ -1,6 +1,6 @@
 import csv
 from content_extractor import extract_dataset_row
-from detector import detect
+from detector_v2 import detect
 from hybrid import rule_score
 
 def load_csv(path):

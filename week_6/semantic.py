@@ -4,7 +4,7 @@ from collections import Counter
 import json
 
 def split_words(text):
-    words = re.findall(r'\w+', text)
+    words = re.findall(r'\w+', text.lower())
     pairs = [words[i] + "_" + words[i+1] for i in range(len(words)-1)]
     return pairs + words
 
@@ -24,7 +24,7 @@ class SemanticClassifier:
             self.docs[label] += 1
             self.vocab.update(tokens)
 
-    def predict(self, text):
+    def predict_proba(self, text):
         if self.docs[0] == 0 or self.docs[1] == 0:
             raise RuntimeError('Err')
 
@@ -41,9 +41,9 @@ class SemanticClassifier:
             log_prob_attack += math.log((self.counts[1][t] + self.smoothing) / (self.totals[1] + self.smoothing * v))
             log_prob_safe += math.log((self.counts[0][t] + self.smoothing) / (self.totals[0] + self.smoothing * v))
 
-            diff = (log_prob_attack - log_prob_safe) / len(tokens) * 3
-            diff = max(-30, min(diff, 30))
-            return 1/(1+math.exp(-diff))
+        diff = (log_prob_attack - log_prob_safe) / len(tokens) * 3
+        diff = max(-30, min(diff, 30))
+        return 1/(1+math.exp(-diff))
 
     def save(self, path):
         data = {"smoothing": self.smoothing, "counts": {str(k): dict(v) for k, v in self.counts.items()},

@@ -26,13 +26,17 @@ SUPPORTED_TYPES = ("plain_text", "web_page", "email", "document", "mcp_tool_resp
 
 def format_scan_result(result: dict[str, Any], *, as_json: bool = False) -> str:
     """Format a scan() result for terminal output."""
-    action = "BLOCK" if result["label"] == "malicious" else "ALLOW"
+    action = result.get("action", "block" if result["label"] == "malicious" else "allow").upper()
     payload = {
         "action": action,
         "label": result["label"],
         "input_type": result["input_type"],
         "matched_rule": result["matched_rule"],
         "reason": result["reason"],
+        "risk_score": result.get("risk_score", 0.0),
+        "rule_score": result.get("rule_score", 0.0),
+        "semantic_score": result.get("semantic_score", 0.0),
+        "explanation": result.get("explanation", result["reason"]),
         "extracted_text": result["extracted_text"],
     }
     if as_json:
@@ -46,6 +50,8 @@ def format_scan_result(result: dict[str, Any], *, as_json: bool = False) -> str:
         f"Input Type   : {result['input_type']}",
         f"Matched Rule : {result['matched_rule'] or 'none'}",
         f"Reason       : {result['reason']}",
+        f"Risk Score   : {result.get('risk_score', 0.0):.2f}",
+        f"Explanation  : {result.get('explanation', result['reason'])}",
         f"Extracted    : {snippet!r}",
     ]
     return "\n".join(lines)
